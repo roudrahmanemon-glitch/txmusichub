@@ -24,14 +24,14 @@ app.post('/api/admin/login',async(req,res)=>{
  if(entry.count>=8)return res.status(429).json({error:'Too many attempts. Wait 15 minutes and try again.'});
  entry.count++;adminLoginAttempts.set(ip,entry);
  try{
-  const code=String(req.body?.code||'');
-  if(!code||code.length>100)return res.status(400).json({error:'Enter your admin access code.'});
+  const code=String(req.body?.password||'');
+  if(!code||code.length>100)return res.status(400).json({error:'Enter your admin password.'});
   const {data,error}=await supabase.rpc('tx_admin_login',{p_code:code});
   if(error)throw error;
-  if(!data)return res.status(401).json({error:'Incorrect admin code.'});
+  if(!data)return res.status(401).json({error:'Incorrect admin password.'});
   adminLoginAttempts.delete(ip);
   res.json({token:data,expiresIn:43200});
- }catch(e){console.error('Admin code login failed:',e);res.status(500).json({error:'Admin sign-in is temporarily unavailable.'});}
+ }catch(e){console.error('Admin password login failed:',e);res.status(500).json({error:'Admin sign-in is temporarily unavailable.'});}
 });
 app.post('/api/admin/logout',admin,async(req,res)=>{
  try{await req.db.rpc('tx_admin_logout');res.json({ok:true});}
@@ -46,15 +46,10 @@ async function admin(req,res,next){
  if(codeSession){
   const c=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{'x-tx-admin-session':codeSession}}});
   const {data,error}=await c.rpc('tx_is_admin_session');
-  if(error||data!==true)return res.status(401).json({error:'Admin code session expired. Sign in again.'});
+  if(error||data!==true)return res.status(401).json({error:'Admin session expired. Sign in again.'});
   req.db=c;req.user={email:'Admin Code'};return next();
  }
- const h=req.headers.authorization||'',token=h.startsWith('Bearer ')?h.slice(7):'';
- if(!token)return res.status(401).json({error:'Admin sign-in required.'});
- const c=userClient(token);const {data,error}=await c.auth.getUser(token);
- if(error||!data?.user)return res.status(401).json({error:'Session expired. Sign in again.'});
- if(data.user.app_metadata?.role!=='admin')return res.status(403).json({error:'Admin access is not enabled for this account.'});
- req.db=c;req.user=data.user;next();
+ return res.status(401).json({error:'Admin password required.'});
 }
 app.get('/api/tracks',async(req,res)=>{
  try{
