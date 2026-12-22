@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
-Sitemap: https://tx-gaming-free.hatchable.site/sitemap.xml
+Disallow: /admin.js
+Disallow: /api/
+Sitemap: https://txmusichub.onrender.com/sitemap.xml
