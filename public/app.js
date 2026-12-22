@@ -57,3 +57,16 @@ async function searchExternal(page=1){
 }
 $('#externalSearch').addEventListener('submit',e=>{e.preventDefault();searchExternal(1)});
 load(true);
+/* TX Music Hub: lock-screen metadata and media controls; support varies by browser. */
+(function setupMediaSession(){
+ const audio=document.querySelector('#globalAudio'); if(!audio)return;
+ const meta=()=>{ if(!('mediaSession' in navigator))return; const title=document.querySelector('#playerTitle')?.textContent||'TX Music Hub'; const artist=document.querySelector('#playerArtist')?.textContent||'Free music'; const cover=document.querySelector('#playerCover')?.src; try{navigator.mediaSession.metadata=new MediaMetadata({title,artist,album:'TX Music Hub',artwork:cover?[{src:cover,sizes:'512x512',type:'image/jpeg'}]:[]});navigator.mediaSession.playbackState=audio.paused?'paused':'playing'}catch(_){} };
+ const action=(name,fn)=>{try{navigator.mediaSession?.setActionHandler(name,fn)}catch(_){}};
+ action('play',()=>audio.play().catch(()=>{})); action('pause',()=>audio.pause());
+ action('previoustrack',()=>window.playAdjacent?.(-1)); action('nexttrack',()=>window.playAdjacent?.(1));
+ action('seekbackward',d=>{audio.currentTime=Math.max(0,audio.currentTime-(d.seekOffset||10))});
+ action('seekforward',d=>{audio.currentTime=Math.min(audio.duration||Infinity,audio.currentTime+(d.seekOffset||10))});
+ action('seekto',d=>{if(Number.isFinite(audio.duration)&&Number.isFinite(d.seekTime))audio.currentTime=d.seekTime});
+ ['play','pause','loadedmetadata','durationchange'].forEach(ev=>audio.addEventListener(ev,meta));
+ const observer=new MutationObserver(meta); ['#playerTitle','#playerArtist','#playerCover'].forEach(s=>{const el=document.querySelector(s);if(el)observer.observe(el,{childList:true,subtree:true,attributes:true,characterData:true})}); meta();
+})();
