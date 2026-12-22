@@ -2,6 +2,7 @@ import express from 'express';
 import multer from 'multer';
 import { createClient } from '@supabase/supabase-js';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const app=express();
@@ -59,5 +60,5 @@ app.put('/api/admin/monetization-leads',admin,async(req,res)=>{const b=req.body|
 app.get('/login',(_req,res)=>res.sendFile(path.join(__dirname,'public','login.html')));
 app.get('/admin/monetization.html',(_req,res)=>res.sendFile(path.join(__dirname,'public','monetization-admin.html')));
 app.get('/admin',(_req,res)=>res.redirect('/admin.html'));
-app.get('*',(req,res,next)=>{if(req.path.startsWith('/api/'))return res.status(404).json({error:'API route not found'});res.sendFile(path.join(__dirname,'public','index.html'),e=>e&&next(e));});
+app.get('/{*splat}',(req,res,next)=>{if(req.path.startsWith('/api/'))return res.status(404).json({error:'API route not found'});res.sendFile(path.join(__dirname,'public','index.html'),e=>e&&next(e));});
 const port=Number(process.env.PORT||10000);app.listen(port,'0.0.0.0',()=>console.log('TX Music Hub listening on '+port));
