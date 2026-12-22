@@ -19,7 +19,7 @@ body{min-height:100vh;display:grid;place-items:center;padding:24px;background:#0
 <main class="box">
 <a href="/">← Back to Music Hub</a>
 <h1>Welcome <em>back.</em></h1>
-<p>Enter your admin email. We’ll send a 6-digit sign-in code to your inbox.</p>
+<p>Enter your admin email. Admin access is restricted. Sign in with the owner account to manage the music library. Guests can explore and listen without signing in.</p>
 <form id="emailForm">
 <label for="email">Email address</label>
 <input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
@@ -33,7 +33,7 @@ body{min-height:100vh;display:grid;place-items:center;padding:24px;background:#0
 <button type="button" id="resend" class="btn" style="background:#333;color:#fff">Resend code</button>
 </form>
 <p class="msg" id="msg" role="status" aria-live="polite"></p>
-</main>
+<a class="guest" href="/">Continue as Guest <span aria-hidden="true">→</span></a><p class="hint">Guest access: browse and listen to published tracks. Admin tools stay protected.</p></main>
 <script>
 (async()=>{
  const $=id=>document.getElementById(id), msg=$('msg');
