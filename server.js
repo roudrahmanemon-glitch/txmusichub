@@ -33,6 +33,11 @@ app.post('/api/admin/login',async(req,res)=>{
   res.json({token:data,expiresIn:43200});
  }catch(e){console.error('Admin code login failed:',e);res.status(500).json({error:'Admin sign-in is temporarily unavailable.'});}
 });
+app.post('/api/admin/logout',admin,async(req,res)=>{
+ try{await req.db.rpc('tx_admin_logout');res.json({ok:true});}
+ catch(e){console.error(e);res.status(500).json({error:'Could not close admin session.'});}
+});
+
 
 function mediaUrl(key){if(!key)return null;return supabase.storage.from('tx-music-media').getPublicUrl(key).data.publicUrl;}
 function userClient(token){return createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer '+token}}});}
