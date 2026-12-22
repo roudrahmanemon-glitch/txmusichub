@@ -16,11 +16,36 @@ app.use(express.json({limit:'1mb'}));
 app.use(express.static(path.join(__dirname,'public'),{extensions:['html']}));
 app.get('/healthz',(_req,res)=>res.json({ok:true,service:'TX Music Hub'}));
 app.get('/api/config',(_req,res)=>res.json({supabaseUrl:url||'',supabaseAnonKey:anon||''}));
+const adminLoginAttempts=new Map();
+app.post('/api/admin/login',async(req,res)=>{
+ const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'unknown').split(',')[0].trim();
+ const now=Date.now(),entry=adminLoginAttempts.get(ip)||{count:0,started:now};
+ if(now-entry.started>15*60*1000){entry.count=0;entry.started=now;}
+ if(entry.count>=8)return res.status(429).json({error:'Too many attempts. Wait 15 minutes and try again.'});
+ entry.count++;adminLoginAttempts.set(ip,entry);
+ try{
+  const code=String(req.body?.code||'');
+  if(!code||code.length>100)return res.status(400).json({error:'Enter your admin access code.'});
+  const {data,error}=await supabase.rpc('tx_admin_login',{p_code:code});
+  if(error)throw error;
+  if(!data)return res.status(401).json({error:'Incorrect admin code.'});
+  adminLoginAttempts.delete(ip);
+  res.json({token:data,expiresIn:43200});
+ }catch(e){console.error('Admin code login failed:',e);res.status(500).json({error:'Admin sign-in is temporarily unavailable.'});}
+});
+
 function mediaUrl(key){if(!key)return null;return supabase.storage.from('tx-music-media').getPublicUrl(key).data.publicUrl;}
 function userClient(token){return createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:'Bearer '+token}}});}
 async function admin(req,res,next){
+ const codeSession=String(req.headers['x-tx-admin-session']||'');
+ if(codeSession){
+  const c=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{'x-tx-admin-session':codeSession}}});
+  const {data,error}=await c.rpc('tx_is_admin_session');
+  if(error||data!==true)return res.status(401).json({error:'Admin code session expired. Sign in again.'});
+  req.db=c;req.user={email:'Admin Code'};return next();
+ }
  const h=req.headers.authorization||'',token=h.startsWith('Bearer ')?h.slice(7):'';
- if(!token)return res.status(401).json({error:'Sign in required.'});
+ if(!token)return res.status(401).json({error:'Admin sign-in required.'});
  const c=userClient(token);const {data,error}=await c.auth.getUser(token);
  if(error||!data?.user)return res.status(401).json({error:'Session expired. Sign in again.'});
  if(data.user.app_metadata?.role!=='admin')return res.status(403).json({error:'Admin access is not enabled for this account.'});
