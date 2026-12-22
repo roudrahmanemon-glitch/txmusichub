@@ -1,1 +1,89 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Sign in · TX Music Hub</title><link rel="stylesheet" href="/style.css"><style>body{min-height:100vh;display:grid;place-items:center;padding:24px;background:#0f0f0f}.box{width:min(100%,460px);padding:36px;background:#181818;border:1px solid #333;border-radius:16px}.box h1{font-size:38px}.box p{color:#aaa;line-height:1.7}.box input{width:100%;padding:14px;margin:9px 0 16px;background:#101010;border:1px solid #444;color:#fff;border-radius:8px}.btn{padding:14px 20px;border:0;border-radius:8px;background:#ff3d48;color:white;font-weight:800;cursor:pointer}.msg{min-height:28px;color:#ff9298;font-size:13px}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><main class="box"><a href="/">← Back to Music Hub</a><h1>Welcome <em>back.</em></h1><p>Enter your email and open the secure sign-in link we send. Admin access is separately assigned by the project owner.</p><form id="f"><label>Email address</label><input id="email" type="email" required placeholder="you@example.com"><button class="btn" id="send">Send secure sign-in link</button></form><p class="msg" id="msg"></p></main><script>(async()=>{const cfg=await fetch('/api/config').then(r=>r.json());if(!window.supabase||!cfg.supabaseUrl||!cfg.supabaseAnonKey){document.querySelector('#msg').textContent='Sign-in setup is not configured yet.';return;}const sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);const {data}=await sb.auth.getSession();if(data.session){location.href='/admin.html';return;}document.querySelector('#f').addEventListener('submit',async e=>{e.preventDefault();const email=document.querySelector('#email').value.trim();const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+'/admin.html',shouldCreateUser:true}});document.querySelector('#msg').textContent=error?error.message:'Check your email and click the secure sign-in link.';});})();</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Sign in · TX Music Hub</title>
+<link rel="stylesheet" href="/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{min-height:100vh;display:grid;place-items:center;padding:24px;background:#0f0f0f}
+.box{width:min(100%,460px);padding:36px;background:#181818;border:1px solid #333;border-radius:16px}
+.box h1{font-size:38px}.box p{color:#aaa;line-height:1.7}
+.box input{width:100%;padding:14px;margin:9px 0 16px;background:#101010;border:1px solid #444;color:#fff;border-radius:8px;box-sizing:border-box}
+.btn{padding:14px 20px;border:0;border-radius:8px;background:#c7ff35;color:#111;font-weight:800;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:not-allowed}.msg{min-height:28px;color:#c7ff35;font-size:13px}
+#codeStep[hidden]{display:none}.hint{font-size:12px;color:#888}
+</style>
+</head>
+<body>
+<main class="box">
+<a href="/">← Back to Music Hub</a>
+<h1>Welcome <em>back.</em></h1>
+<p>Enter your admin email. We’ll send a 6-digit sign-in code to your inbox.</p>
+<form id="emailForm">
+<label for="email">Email address</label>
+<input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+<button class="btn" id="send" type="submit">Send login code</button>
+</form>
+<form id="codeStep" hidden>
+<label for="code">6-digit verification code</label>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456">
+<button class="btn" id="verify" type="submit">Verify & sign in</button>
+<p class="hint">Check Inbox and Spam/Junk. The code is valid for a limited time.</p>
+<button type="button" id="resend" class="btn" style="background:#333;color:#fff">Resend code</button>
+</form>
+<p class="msg" id="msg" role="status" aria-live="polite"></p>
+</main>
+<script>
+(async()=>{
+ const $=id=>document.getElementById(id), msg=$('msg');
+ let sb,email='',busy=false;
+ const setBusy=(v)=>{busy=v;$('send').disabled=v;$('verify').disabled=v;$('resend').disabled=v;};
+ try{
+  const response=await fetch('/api/config',{cache:'no-store'});
+  if(!response.ok)throw new Error('Could not load sign-in settings.');
+  const cfg=await response.json();
+  if(!window.supabase||!cfg.supabaseUrl||!cfg.supabaseAnonKey)throw new Error('Sign-in is not configured. Please contact the site owner.');
+  sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+  const {data,error}=await sb.auth.getSession();
+  if(error)throw error;
+  if(data.session){location.replace('/admin.html');return;}
+ }catch(e){msg.textContent=e.message||'Sign-in setup could not be loaded.';return;}
+ $('emailForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  email=$('email').value.trim().toLowerCase();
+  if(!email)return;
+  setBusy(true);msg.textContent='Sending verification code…';
+  try{
+   const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+   if(error)throw error;
+   $('emailForm').hidden=true;$('codeStep').hidden=false;$('code').focus();
+   msg.textContent='Code sent. Check your email Inbox and Spam/Junk.';
+  }catch(err){msg.textContent=err.message||'Could not send code. Try again.';}
+  finally{setBusy(false);}
+ });
+ $('codeStep').addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  const token=$('code').value.replace(/\D/g,'').slice(0,6);
+  if(token.length!==6){msg.textContent='Enter the complete 6-digit code.';return;}
+  setBusy(true);msg.textContent='Verifying code…';
+  try{
+   const {data,error}=await sb.auth.verifyOtp({email,token,type:'email'});
+   if(error)throw error;
+   if(!data.session)throw new Error('Code verified but no session was created. Please try again.');
+   msg.textContent='Signed in. Opening admin panel…';
+   location.replace('/admin.html');
+  }catch(err){msg.textContent=err.message||'Invalid or expired code. Request a new one.';}
+  finally{setBusy(false);}
+ });
+ $('resend').addEventListener('click',async()=>{
+  if(busy)return;
+  setBusy(true);msg.textContent='Sending a new code…';
+  try{const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(error)throw error;msg.textContent='A new code has been sent. Use the newest email.';}
+  catch(err){msg.textContent=err.message||'Could not resend code.';}
+  finally{setBusy(false);}
+ });
+ $('code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);});
+})();
+</script>
+</body></html>
