@@ -1,0 +1,46 @@
+/* Bollywood Love Songs — five-column premium song shelf */
+.bollywood-song-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:26px 0 18px}
+.bollywood-song-card{min-width:0;overflow:hidden;border:1px solid #d5ff3f2b;border-radius:13px;background:linear-gradient(150deg,#17221a,#0b100d 78%);box-shadow:0 12px 30px #0004;transition:transform .22s,border-color .22s,box-shadow .22s}
+.bollywood-song-card:hover{transform:translateY(-5px);border-color:#d5ff3f99;box-shadow:0 18px 34px #0007,0 0 22px #d5ff3f12}
+.bollywood-cover{height:118px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 75% 25%,#b6d93655,transparent 34%),linear-gradient(135deg,#263b2a,#111a14 58%,#070b09)}
+.bollywood-cover:before,.bollywood-cover:after{content:"";position:absolute;border:1px solid #d5ff3f55;border-radius:50%;width:116px;height:116px;right:-30px;top:18px;box-shadow:0 0 0 12px #d5ff3f0b,0 0 0 26px #d5ff3f08}
+.bollywood-cover:after{display:none}
+.bollywood-cover{height:auto;aspect-ratio:16/9;display:block;background:#080b09}
+.bollywood-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s,filter .35s}
+.bollywood-song-card:hover .bollywood-cover img{transform:scale(1.06);filter:brightness(1.08) saturate(1.12)}
+.bollywood-cover:before{content:"";position:absolute;z-index:1;inset:35% 0 0;background:linear-gradient(transparent,#050806b8);border:0;border-radius:0;width:auto;height:auto;right:0;top:auto;box-shadow:none}
+.bollywood-cover span{z-index:2;background:#080b0dbb;padding:5px 7px;border-radius:4px}
+.bollywood-cover b{position:absolute;z-index:2;left:12px;bottom:8px;font-size:32px}
+.bollywood-cover i{z-index:2}
+.bollywood-song-info a{display:inline-flex;align-items:center;padding:8px 10px;border-radius:7px;background:#d5ff3f;color:#10150d}
+@media(max-width:600px){.bollywood-cover{height:auto}}
+.bollywood-cover span{position:absolute;top:10px;left:11px;font:9px "DM Mono",monospace;letter-spacing:.14em;color:#d5ff3f}
+.bollywood-cover b{font:800 42px Manrope,sans-serif;color:#f5f8f2;letter-spacing:-.08em;text-shadow:0 4px 18px #000}
+.bollywood-cover i{position:absolute;right:17px;bottom:7px;font-size:24px;color:#d5ff3f;font-style:normal}
+.bollywood-song-info{padding:12px;min-height:112px;display:flex;flex-direction:column;align-items:flex-start}
+.bollywood-song-info h3{font-size:13px;line-height:1.35;margin:0 0 5px;color:#f5f8f2;letter-spacing:-.025em}
+.bollywood-song-info p{font-size:10px;line-height:1.45;color:#9ba99e;margin:0 0 12px}
+.bollywood-song-info a{font-size:10px;line-height:1.35;color:#d5ff3f;font-weight:800;text-decoration:none;margin-top:auto}
+.bollywood-song-info a:hover{text-decoration:underline}
+@media(max-width:1100px){.bollywood-song-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:850px){.bollywood-song-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.bollywood-song-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bollywood-cover{height:100px}.bollywood-song-info{padding:10px;min-height:108px}}
+@media(max-width:360px){.bollywood-song-grid{grid-template-columns:1fr}}
+/* Unique artwork treatment for each Bollywood card */
+.bollywood-cover img{display:none}
+.bollywood-song-card:nth-child(1) .bollywood-cover{background:radial-gradient(circle at 78% 22%,#ffd6a0 0 8%,transparent 34%),linear-gradient(130deg,#7b1838,#ed7a54 48%,#25122c)}
+.bollywood-song-card:nth-child(2) .bollywood-cover{background:radial-gradient(circle at 24% 24%,#fff0b0 0 7%,transparent 32%),linear-gradient(135deg,#8b4c13,#f2b94b 48%,#422018)}
+.bollywood-song-card:nth-child(3) .bollywood-cover{background:radial-gradient(circle at 70% 28%,#b8e8ff 0 9%,transparent 34%),linear-gradient(135deg,#102d63,#287bc1 52%,#101a3c)}
+.bollywood-song-card:nth-child(4) .bollywood-cover{background:radial-gradient(circle at 25% 28%,#ffd0df 0 8%,transparent 32%),linear-gradient(135deg,#4c183c,#c34f82 52%,#21132d)}
+.bollywood-song-card:nth-child(5) .bollywood-cover{background:radial-gradient(circle at 78% 20%,#ffe6a1 0 8%,transparent 33%),linear-gradient(135deg,#66310e,#d77a24 52%,#291523)}
+.bollywood-song-card:nth-child(6) .bollywood-cover{background:radial-gradient(circle at 22% 20%,#b2f2ed 0 8%,transparent 34%),linear-gradient(135deg,#064e59,#20a6a0 50%,#11213b)}
+.bollywood-song-card:nth-child(7) .bollywood-cover{background:radial-gradient(circle at 78% 24%,#ffd4a8 0 8%,transparent 34%),linear-gradient(135deg,#702f1e,#d56b42 50%,#24152b)}
+.bollywood-song-card:nth-child(8) .bollywood-cover{background:radial-gradient(circle at 25% 25%,#f8c7ff 0 8%,transparent 34%),linear-gradient(135deg,#34135f,#914bd4 52%,#101c3d)}
+.bollywood-song-card:nth-child(9) .bollywood-cover{background:radial-gradient(circle at 75% 20%,#ffe4a3 0 8%,transparent 34%),linear-gradient(135deg,#4c1717,#b33c35 52%,#1b1525)}
+.bollywood-song-card:nth-child(10) .bollywood-cover{background:radial-gradient(circle at 25% 25%,#d3f3b1 0 8%,transparent 34%),linear-gradient(135deg,#244a22,#80a83c 52%,#12231d)}
+.bollywood-song-card:nth-child(11) .bollywood-cover{background:radial-gradient(circle at 78% 24%,#c8d9ff 0 8%,transparent 34%),linear-gradient(135deg,#14214f,#4566b8 52%,#121326)}
+.bollywood-song-card:nth-child(12) .bollywood-cover{background:radial-gradient(circle at 24% 22%,#ffd4b8 0 8%,transparent 34%),linear-gradient(135deg,#6a2919,#cb6948 52%,#24152b)}
+.bollywood-song-card:nth-child(13) .bollywood-cover{background:radial-gradient(circle at 78% 20%,#ffc5e4 0 8%,transparent 34%),linear-gradient(135deg,#50123f,#b33b8b 52%,#18152d)}
+.bollywood-song-card:nth-child(14) .bollywood-cover{background:radial-gradient(circle at 25% 22%,#d0edff 0 8%,transparent 34%),linear-gradient(135deg,#123b55,#378fbd 52%,#151d34)}
+.bollywood-song-card:nth-child(15) .bollywood-cover{background:radial-gradient(circle at 75% 22%,#ffe8ad 0 8%,transparent 34%),linear-gradient(135deg,#4c3710,#b98d36 52%,#21152b)}
+.bollywood-cover:after{display:block;content:"";position:absolute;z-index:0;width:130px;height:130px;right:-38px;bottom:-72px;border:1px solid #ffffff45;border-radius:50%;box-shadow:0 0 0 12px #ffffff0c,0 0 0 26px #ffffff08}

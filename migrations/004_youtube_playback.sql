@@ -1,0 +1,1 @@
+ALTER TABLE tracks ADD COLUMN IF NOT EXISTS youtube_url text NOT NULL DEFAULT '';

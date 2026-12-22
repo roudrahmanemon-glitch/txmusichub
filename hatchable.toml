@@ -1,0 +1,7 @@
+[ai]
+required = true
+description = "TX GAMING AI Song Studio uses AI to create original lyrics and music-generation prompts. Connect a supported AI provider in Hatchable Setup."
+
+[auth]
+enabled = true
+providers = ["email"]
