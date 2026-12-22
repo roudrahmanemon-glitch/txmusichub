@@ -1,89 +1,13 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Sign in · TX Music Hub</title>
-<link rel="stylesheet" href="/style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0f0f0f"><title>Admin Sign In · TX Music Hub</title><link rel="stylesheet" href="/style.css">
 <style>
-body{min-height:100vh;display:grid;place-items:center;padding:24px;background:#0f0f0f}
-.box{width:min(100%,460px);padding:36px;background:#181818;border:1px solid #333;border-radius:16px}
-.box h1{font-size:38px}.box p{color:#aaa;line-height:1.7}
-.box input{width:100%;padding:14px;margin:9px 0 16px;background:#101010;border:1px solid #444;color:#fff;border-radius:8px;box-sizing:border-box}
-.btn{padding:14px 20px;border:0;border-radius:8px;background:#c7ff35;color:#111;font-weight:800;cursor:pointer}
-.btn:disabled{opacity:.55;cursor:not-allowed}.guest{display:block;margin-top:14px;padding:13px 18px;text-align:center;border:1px solid #444;border-radius:8px;color:#c7ff35;text-decoration:none;font-weight:700}.guest:hover{background:#242424;border-color:#c7ff35}.msg{min-height:28px;color:#c7ff35;font-size:13px}
-#codeStep[hidden]{display:none}.hint{font-size:12px;color:#888}
-</style>
-</head>
-<body>
-<main class="box">
-<a href="/">← Back to Music Hub</a>
-<h1>Welcome <em>back.</em></h1>
-<p>Enter your admin email. Admin access is restricted. Sign in with the owner account to manage the music library. Guests can explore and listen without signing in.</p>
-<form id="emailForm">
-<label for="email">Email address</label>
-<input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
-<button class="btn" id="send" type="submit">Send login code</button>
-</form>
-<form id="codeStep" hidden>
-<label for="code">6-digit verification code</label>
-<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456">
-<button class="btn" id="verify" type="submit">Verify & sign in</button>
-<p class="hint">Check Inbox and Spam/Junk. The code is valid for a limited time.</p>
-<button type="button" id="resend" class="btn" style="background:#333;color:#fff">Resend code</button>
-</form>
-<p class="msg" id="msg" role="status" aria-live="polite"></p>
-<a class="guest" href="/">Continue as Guest <span aria-hidden="true">→</span></a><p class="hint">Guest access: browse and listen to published tracks. Admin tools stay protected.</p></main>
+body{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#d5ff3f18,transparent 45%),#0b0d0c}
+.auth{width:min(100%,460px);padding:34px;background:#151917;border:1px solid #343d33;border-radius:18px;box-shadow:0 24px 80px #0008}
+.brandline{font-size:12px;font-weight:900;letter-spacing:.16em;color:#d5ff3f}.auth h1{font-size:clamp(38px,9vw,54px);margin:24px 0 12px;line-height:1;letter-spacing:-.07em}.auth p{color:#aeb8ad;line-height:1.7;font-size:13px}.auth label{display:block;color:#dce4d8;font-size:12px;margin:22px 0 8px}.auth input{width:100%;padding:15px;border-radius:9px;border:1px solid #455142;background:#090d0b;color:#fff;font:14px 'DM Mono',monospace;letter-spacing:.08em;box-sizing:border-box}.auth button{width:100%;margin-top:14px;padding:15px;border:0;border-radius:9px;background:#d5ff3f;color:#10140b;font-weight:900;cursor:pointer}.auth button:disabled{opacity:.55;cursor:wait}.guest{display:block;text-align:center;margin-top:17px;padding:13px;border:1px solid #3d473b;border-radius:9px;color:#d5ff3f;text-decoration:none;font-weight:800;font-size:13px}.guest:hover{background:#20281c}.msg{min-height:22px;color:#d5ff3f!important;font-size:12px!important}.hint{font-size:11px!important;color:#879184!important}.back{display:inline-block;color:#aeb8ad;font-size:12px;text-decoration:none;margin-bottom:18px}
+</style></head><body><main class="auth"><a class="back" href="/">← Back to Music Hub</a><div class="brandline">TX MUSIC HUB / OWNER ACCESS</div><h1>Admin <em style="color:#d5ff3f;font-style:normal">sign in.</em></h1><p>Enter the private Admin Access Code to open the music dashboard. Guests can continue to the public music library without signing in.</p>
+<form id="loginForm"><label for="code">Admin Access Code</label><input id="code" type="password" autocomplete="current-password" maxlength="100" required placeholder="Enter your private code"><button id="submit" type="submit">Unlock Admin Panel ↗</button></form>
+<p id="msg" class="msg" role="status" aria-live="polite"></p><a class="guest" href="/">Continue as Guest →</a><p class="hint">Admin sessions expire after 12 hours. Your access code remains the same.</p></main>
 <script>
-(async()=>{
- const $=id=>document.getElementById(id), msg=$('msg');
- let sb,email='',busy=false;
- const setBusy=(v)=>{busy=v;$('send').disabled=v;$('verify').disabled=v;$('resend').disabled=v;};
- try{
-  const response=await fetch('/api/config',{cache:'no-store'});
-  if(!response.ok)throw new Error('Could not load sign-in settings.');
-  const cfg=await response.json();
-  if(!window.supabase||!cfg.supabaseUrl||!cfg.supabaseAnonKey)throw new Error('Sign-in is not configured. Please contact the site owner.');
-  sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
-  const {data,error}=await sb.auth.getSession();
-  if(error)throw error;
-  if(data.session){location.replace('/admin.html');return;}
- }catch(e){msg.textContent=e.message||'Sign-in setup could not be loaded.';return;}
- $('emailForm').addEventListener('submit',async e=>{
-  e.preventDefault();if(busy)return;
-  email=$('email').value.trim().toLowerCase();
-  if(!email)return;
-  setBusy(true);msg.textContent='Sending verification code…';
-  try{
-   const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
-   if(error)throw error;
-   $('emailForm').hidden=true;$('codeStep').hidden=false;$('code').focus();
-   msg.textContent='Code sent. Check your email Inbox and Spam/Junk.';
-  }catch(err){msg.textContent=err.message||'Could not send code. Try again.';}
-  finally{setBusy(false);}
- });
- $('codeStep').addEventListener('submit',async e=>{
-  e.preventDefault();if(busy)return;
-  const token=$('code').value.replace(/\D/g,'').slice(0,6);
-  if(token.length!==6){msg.textContent='Enter the complete 6-digit code.';return;}
-  setBusy(true);msg.textContent='Verifying code…';
-  try{
-   const {data,error}=await sb.auth.verifyOtp({email,token,type:'email'});
-   if(error)throw error;
-   if(!data.session)throw new Error('Code verified but no session was created. Please try again.');
-   msg.textContent='Signed in. Opening admin panel…';
-   location.replace('/admin.html');
-  }catch(err){msg.textContent=err.message||'Invalid or expired code. Request a new one.';}
-  finally{setBusy(false);}
- });
- $('resend').addEventListener('click',async()=>{
-  if(busy)return;
-  setBusy(true);msg.textContent='Sending a new code…';
-  try{const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(error)throw error;msg.textContent='A new code has been sent. Use the newest email.';}
-  catch(err){msg.textContent=err.message||'Could not resend code.';}
-  finally{setBusy(false);}
- });
- $('code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);});
-})();
-</script>
-</body></html>
+const form=document.getElementById('loginForm'),code=document.getElementById('code'),msg=document.getElementById('msg'),btn=document.getElementById('submit');
+form.addEventListener('submit',async e=>{e.preventDefault();btn.disabled=true;msg.textContent='Checking access code…';try{const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code.value})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Sign in failed.');sessionStorage.setItem('tx_admin_session',d.token);location.replace('/admin.html');}catch(err){msg.textContent=err.message;btn.disabled=false;}});
+</script></body></html>
