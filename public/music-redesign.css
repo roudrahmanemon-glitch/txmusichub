@@ -62,40 +62,17 @@ main{margin-left:0}.hero{min-height:430px;padding:58px 6vw 40px}.hero-art{right:
 footer{margin-left:0}
 }
 @media(max-width:460px){.tracks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cover{height:auto}.tracktop h3{font-size:12px}.track .tags{display:none}.hero h1{font-size:54px}.hero-search button{padding:0 12px}}
+
+/* Final TX Music Hub visual system: dark graphite + neon lime */
 :root{--lime:#d5ff3f;--orange:#ff6b36}
-body{font-family:Manrope,Arial,sans-serif;color:#f5f5f5!important}
-::selection{background:#d5ff3f;color:#fff}
-.brandmark{box-shadow:0 0 22px #d5ff3f33}
-.eyebrow,.ql-icon,.hero h1 em,.section-top h2 em,.license-section h2 em{color:#d5ff3f!important}
-.hero{background:radial-gradient(ellipse at 85% 20%,#d5ff3f24,transparent 35%),linear-gradient(115deg,#202020,#141414 58%,#251315)!important}
-.hero-search{background:#242424!important;border-color:#414141!important}
-.hero-search input{color:#fff!important}.hero-search input::placeholder{color:#aaa!important}
-.hero-search button,.play-track{background:#d5ff3f!important;color:#fff!important;border-color:#d5ff3f!important}
-.quicklinks>a,.quicklinks>a:first-child,.pixabay-card{background:#181818!important;color:#f5f5f5!important;border-color:#303030!important}
-.quicklinks>a:hover,.pixabay-card:hover{background:#242424!important;border-color:#555!important}
-.section,.license-section,#offline-music,#external-catalog,#videos,#all-songs,#faq{color:#f5f5f5!important}
-.tracktop h3,.track h3,.section h2,.section h3,.license-section h2{color:#f5f5f5!important}
-.artist,.hero-copy,.quicklinks small,.license-copy p,.section p{color:#b3b3b3}
-.chip{background:#272727!important;color:#eee!important;border-color:#383838!important}
-.chip.active,.chip:hover{background:#f5f5f5!important;color:#111!important;border-color:#f5f5f5!important}
-.filter-search,.filters select{background:#1c1c1c!important;color:#f5f5f5!important;border-color:#414141!important}
-.filter-search input{background:transparent!important;color:#eee!important}
-.tag{background:#292929!important;color:#ddd!important;border-color:#3b3b3b!important}
-.track .preview-link,.track a,.text-link{color:#ff777e!important}
-.track details summary{color:#eee!important}.track details p,.result-count,.hero-meta{color:#aaa!important}
-.player-song img{background:#303030!important}.player-meta b{color:#fff!important}.player-meta small{color:#aaa!important}
-.player-actions button{color:#ddd!important}.player-actions .main-play{background:#d5ff3f!important;color:#fff!important}
-.player-progress,.player-extras #playerStatus{color:#d5ff3f!important}
-.player-progress input,.volume-control input{accent-color:#d5ff3f!important}
-.player-extras>a{background:#292929!important;border-color:#444!important;color:#fff!important}
-.save-offline,.offline-play{background:#d5ff3f!important;color:#fff!important;border-color:#d5ff3f!important}
-.offline-remove{background:#222!important;color:#eee!important;border-color:#555!important}
-#externalSearch button{background:#d5ff3f!important;color:#fff!important}
-#externalQuery{background:#1c1c1c!important;color:#fff!important;border-color:#414141!important}
-#offline-music,#external-catalog,#videos,#all-songs{border-color:#303030!important}
-.yt-rights-note{color:#aaa!important}
-footer{background:#0f0f0f!important;color:#aaa!important;border-color:#303030!important}
-footer a:hover{color:#ff777e!important}.adminlink{color:#ddd!important;border-color:#444!important}
-.mobilemenu{background:#242424!important;color:#fff!important;border:1px solid #444!important}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #d5ff3f!important;outline-offset:3px}
-@media(max-width:760px){.mainnav{background:#151515!important}.mainnav a{color:#eee!important}.mainnav a.nav-home{background:#303030!important}}
+body{background:#0f0f0f;color:#f1f1f1}
+::selection{background:#d5ff3f;color:#101010}
+.hero h1 em,.section-top h2 em,.license-section h2 em,.eyebrow,.ql-icon{color:#d5ff3f}
+.hero-search button,.play-track,.player-actions .main-play{background:#d5ff3f;color:#101010}
+.adminlink{color:#d5ff3f;border-color:#d5ff3f66}
+.chip.active,.chip:hover{background:#d5ff3f;color:#101010;border-color:#d5ff3f}
+.track a,.text-link{color:#d5ff3f}
+.player-progress input,.volume-control input{accent-color:#d5ff3f}
+.player-extras #playerStatus{color:#d5ff3f}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #d5ff3f;outline-offset:3px}
+@media(max-width:760px){.mainnav{background:#151515}.mainnav a{color:#eee}.mainnav a.nav-home{background:#303030}}
